@@ -30,7 +30,13 @@ def get_git_commit():
 
 
 class TrackedTrainer(Trainer):
-    def run_file(self, input_path, landmarks_path):
+    def run_file(
+    self,
+    input_path,
+    landmarks_path,
+    *,
+    dataset="drop1",
+):
         # 1. Configure MLflow
         mlflow.set_tracking_uri(
             os.getenv(
@@ -74,7 +80,7 @@ class TrackedTrainer(Trainer):
                 # Log training information
                 mlflow.log_params({
                     "model_type": name,
-                    "dataset": "drop1",
+                    "dataset": dataset,
                     "training_rows": len(train),
                     "validation_rows": len(validation),
                     "random_state": 42,
@@ -170,7 +176,7 @@ class TrackedTrainer(Trainer):
             MODEL_NAME,
             registered.version,
             "dataset",
-            "drop1",
+            dataset,
         )
 
         # 6. Assign the initial champion alias
@@ -178,7 +184,19 @@ class TrackedTrainer(Trainer):
             MODEL_NAME
         ).aliases
 
-        if "champion" not in aliases:
+        if dataset == "drop2":
+            client.set_registered_model_alias(
+                MODEL_NAME,
+                "challenger",
+                registered.version,
+            )
+
+            print("\n--- CHALLENGER REGISTERED ---")
+            print(f"Model: {best['model']}")
+            print(f"Version: {registered.version}")
+            print("Alias: challenger")
+
+        elif "champion" not in aliases:
             client.set_registered_model_alias(
                 MODEL_NAME,
                 "champion",

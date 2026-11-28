@@ -13,11 +13,18 @@ def main():
         default="data/landmarks.csv",
     )
 
+    parser.add_argument(
+        "--dataset",
+        choices=["drop1", "drop2"],
+        default="drop1",
+    )
+
     args = parser.parse_args()
 
     TrackedTrainer().run_file(
         args.input,
         args.landmarks,
+        dataset=args.dataset,
     )
 
 
