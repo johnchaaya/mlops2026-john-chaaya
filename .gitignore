@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# MLOps datasets
+/data/
+
+# MLflow
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Released models
+release/
+
+# Prediction logs
+logs/
