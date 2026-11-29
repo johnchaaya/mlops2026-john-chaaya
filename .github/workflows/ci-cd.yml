@@ -1,0 +1,101 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches:
+      - master
+
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Continuous Integration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run Ruff
+        run: uv run --locked ruff check .
+
+      - name: Run unit tests
+        run: uv run --locked pytest -v
+
+      - name: Test preprocessing
+        run: |
+          uv run --locked python scripts/preprocess.py \
+            --input tests/data/sample.csv \
+            --output data/sample_clean.csv \
+            --training
+
+      - name: Verify preprocessing output
+        run: |
+          uv run --locked python -c "
+          import pandas as pd
+          df = pd.read_csv('data/sample_clean.csv')
+          assert len(df) == 2
+          assert df['listing_key'].is_unique
+          assert df.loc[0, 'room'] == 'entire home/apt'
+          assert pd.isna(df.loc[1, 'guests'])
+          assert pd.isna(df.loc[1, 'bedrooms'])
+          print('Preprocessing verification passed')
+          "
+
+  cd:
+    name: Continuous Delivery
+    needs: ci
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      IMAGE: ghcr.io/johnchaaya/mlops2026-john-chaaya
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --build-arg "GIT_COMMIT=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t "$IMAGE:latest" \
+            -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Test Docker image
+        run: |
+          docker run --rm "$IMAGE:latest" \
+            python -c "import rental_pricing; import mlflow; import catboost; import fastapi; print('Docker image OK')"
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish Docker image
+        run: |
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:$GITHUB_SHA"

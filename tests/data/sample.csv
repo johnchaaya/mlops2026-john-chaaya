@@ -1,0 +1,5 @@
+row_id,listing_key,room,property,guests,bedrooms,beds,rating,min_nights,max_nights,nightly_price
+1,sample_a,ENTIRE HOME/APT,Entire rental unit,4,2,2,4.8,2,30,120
+2,sample_b,Private room,Private room in home,0,-1,1,4.5,1,30,60
+3,sample_a,entire home,Entire rental unit,4,2,2,4.8,2,30,120
+4,sample_c,Private room,Private room in home,2,1,1,4.2,1,30,-50
