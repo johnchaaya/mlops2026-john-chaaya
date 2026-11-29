@@ -1,0 +1,29 @@
+# Git
+.git
+
+# Python environment
+.venv/
+**/__pycache__/
+*.pyc
+
+# Cache folders
+.pytest_cache/
+.ruff_cache/
+
+# Datasets
+data/
+
+# MLflow local files
+mlflow.db*
+mlruns/
+mlartifacts/
+
+# Predictions and released models
+logs/
+release/
+
+# Environment variables
+.env
+
+# Editor
+.vscode/
