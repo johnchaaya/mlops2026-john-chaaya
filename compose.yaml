@@ -115,6 +115,14 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
 
+  drift:
+    <<: *job
+    entrypoint: ["python", "scripts/drift.py"]
+
+  continuous-promotion:
+    <<: *job
+    entrypoint: ["python", "scripts/continuous_promotion.py"]
+
 volumes:
   postgres_data:
   mlflow_artifacts:

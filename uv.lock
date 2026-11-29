@@ -2932,6 +2932,8 @@ dependencies = [
     { name = "pandas" },
     { name = "psycopg2-binary" },
     { name = "scikit-learn" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "uvicorn" },
 ]
 
@@ -2951,6 +2953,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "psycopg2-binary", specifier = ">=2.9.13" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
+    { name = "scipy", specifier = ">=1.17.1" },
     { name = "uvicorn", specifier = ">=0.55.0" },
 ]
 
